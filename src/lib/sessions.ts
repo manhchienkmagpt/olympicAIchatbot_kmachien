@@ -1,10 +1,11 @@
 import "server-only";
 
 import { ObjectId, type Collection } from "mongodb";
-import type { UIMessage } from "ai";
 
 import type { ChatSessionDocument } from "@/lib/chat-types";
 import { getDatabase } from "@/lib/mongodb";
+
+export { extractMessageText } from "@/lib/message-text";
 
 let indexesPromise: Promise<string> | undefined;
 
@@ -31,26 +32,9 @@ export function parseSessionId(id: string): ObjectId | null {
   return ObjectId.isValid(id) ? new ObjectId(id) : null;
 }
 
-export function extractMessageText(message: UIMessage | undefined): string {
-  if (!message) return "";
-
-  return message.parts
-    .filter(
-      (part): part is Extract<(typeof message.parts)[number], { type: "text" }> =>
-        part.type === "text",
-    )
-    .map((part) => part.text)
-    .join("\n")
-    .trim();
-}
-
 export function makeSessionTitle(text: string): string {
   const compact = text.replace(/\s+/g, " ").trim();
   if (!compact) return "Cuộc trò chuyện mới";
   return compact.length > 52 ? `${compact.slice(0, 49)}...` : compact;
-}
-
-export function messagesMatch(left: UIMessage[], right: UIMessage[]): boolean {
-  return JSON.stringify(left) === JSON.stringify(right);
 }
 

@@ -149,3 +149,60 @@
 @custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
 
 @custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+
+/* Keep syntax tokens on the existing black code surface, with one scrollbar. */
+.aui-md-pre code.hljs {
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  color: #e6edf3;
+  font-size: inherit;
+  line-height: inherit;
+  tab-size: 4;
+}
+
+.aui-md-pre .hljs-comment,
+.aui-md-pre .hljs-quote {
+  color: #8b949e;
+  font-style: italic;
+}
+
+.aui-md-pre .hljs-keyword,
+.aui-md-pre .hljs-selector-tag {
+  font-weight: 600;
+}
+
+/* Python palette: explicit token colors stay readable on the black surface. */
+.aui-md-pre code:is(.language-python, .language-py, .language-python3, .language-py3) {
+  color: #d4d4d4;
+}
+
+.aui-md-pre code:is(.language-python, .language-py, .language-python3, .language-py3) :is(.hljs-keyword, .hljs-meta) {
+  color: #c586c0;
+  font-weight: 600;
+}
+
+.aui-md-pre code:is(.language-python, .language-py, .language-python3, .language-py3) :is(.hljs-title.function_, .hljs-title.function_ .hljs-title) {
+  color: #dcdcaa;
+}
+
+.aui-md-pre code:is(.language-python, .language-py, .language-python3, .language-py3) :is(.hljs-title.class_, .hljs-built_in, .hljs-type) {
+  color: #4ec9b0;
+}
+
+.aui-md-pre code:is(.language-python, .language-py, .language-python3, .language-py3) :is(.hljs-string, .hljs-doctag) {
+  color: #ce9178;
+}
+
+.aui-md-pre code:is(.language-python, .language-py, .language-python3, .language-py3) :is(.hljs-number, .hljs-literal) {
+  color: #b5cea8;
+}
+
+.aui-md-pre code:is(.language-python, .language-py, .language-python3, .language-py3) :is(.hljs-params, .hljs-variable, .hljs-subst) {
+  color: #9cdcfe;
+}
+
+.aui-md-pre code:is(.language-python, .language-py, .language-python3, .language-py3) .hljs-comment {
+  color: #6a9955;
+  font-style: italic;
+}

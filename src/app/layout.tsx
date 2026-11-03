@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Olympic AI Chatbot",
-  description: "Chatbot đa phiên với Gemini và Groq",
+  description: "Chatbot đa phiên với Gemini 3.8 Flash · Low",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,10 +1,10 @@
 import type { UIMessage } from "ai";
 
-import { extractMessageText } from "@/lib/sessions";
+import { extractMessageText } from "./message-text";
 
 /**
  * Provider-neutral, deliberately conservative estimate for newly entered text.
- * Output tokens are replaced by the provider's reported usage after streaming.
+ * The same estimate bounds visible output; CLI usage includes internal tokens.
  */
 export function estimateTextTokens(text: string): number {
   if (!text) return 0;

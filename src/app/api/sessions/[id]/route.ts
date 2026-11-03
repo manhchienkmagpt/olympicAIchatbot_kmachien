@@ -1,4 +1,5 @@
 import { getClientId, getSessionsCollection, parseSessionId } from "@/lib/sessions";
+import { stripMessageThinking } from "@/lib/strip-thinking";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export async function GET(
       title: session.title,
       provider: session.provider,
       model: session.model,
-      messages: session.messages,
+      messages: session.messages.map(stripMessageThinking),
       messageCount: session.messageCount,
       tokensUsed: session.tokensUsed,
       createdAt: session.createdAt.toISOString(),

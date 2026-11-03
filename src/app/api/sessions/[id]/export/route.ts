@@ -1,4 +1,5 @@
 import { extractMessageText, getClientId, getSessionsCollection, parseSessionId } from "@/lib/sessions";
+import { stripThinkingBlocks } from "@/lib/strip-thinking";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,10 @@ export async function GET(
   const transcript = session.messages
     .map((message) => {
       const heading = message.role === "user" ? "Bạn" : "Trợ lý";
-      return `## ${heading}\n\n${extractMessageText(message)}`;
+      const content = extractMessageText(message);
+      return `## ${heading}\n\n${
+        message.role === "assistant" ? stripThinkingBlocks(content) : content
+      }`;
     })
     .join("\n\n---\n\n");
 

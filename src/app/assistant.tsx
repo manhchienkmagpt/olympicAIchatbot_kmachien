@@ -5,7 +5,6 @@ import {
   useChatRuntime,
   AssistantChatTransport,
 } from "@assistant-ui/react-ai-sdk";
-import { lastAssistantMessageIsCompleteWithToolCalls } from "ai";
 import { Thread } from "@/components/thread";
 import type { ChatSession } from "@/lib/chat-types";
 
@@ -25,7 +24,6 @@ export const Assistant = ({
   const runtime = useChatRuntime({
     id: session.id,
     messages: session.messages,
-    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     transport: new AssistantChatTransport({
       api: "/api/chat",
       headers: { "x-client-id": clientId },
@@ -39,7 +37,10 @@ export const Assistant = ({
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <div className="h-full">
-        <Thread readOnly={readOnly} />
+        <Thread
+          readOnly={readOnly}
+          hideReasoning
+        />
       </div>
     </AssistantRuntimeProvider>
   );

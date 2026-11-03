@@ -12,8 +12,12 @@ import {
 import { useCallback, useEffect, useState } from "react";
 
 import { Assistant } from "@/app/assistant";
-import type { ChatSession, SessionSummary } from "@/lib/chat-types";
+import type {
+  ChatSession,
+  SessionSummary,
+} from "@/lib/chat-types";
 import { SESSION_TOKEN_LIMIT } from "@/lib/chat-types";
+import { CHAT_MODEL_LABEL } from "@/lib/model-catalog";
 
 function getOrCreateClientId() {
   const storageKey = "olympic-chatbot-client-id";
@@ -64,7 +68,9 @@ export function ChatApp() {
   const createSession = useCallback(async () => {
     if (!clientId) return;
     setError("");
-    const response = await apiFetch("/api/sessions", { method: "POST" });
+    const response = await apiFetch("/api/sessions", {
+      method: "POST",
+    });
     if (!response.ok) throw new Error(await readError(response));
     const data = (await response.json()) as { session: ChatSession };
     setActiveSession(data.session);
@@ -133,7 +139,9 @@ export function ChatApp() {
       const response = await apiFetch(`/api/sessions/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error(await readError(response));
       await loadSessions();
-      if (activeSession?.id === id) await createSession();
+      if (activeSession?.id === id) {
+        await createSession();
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Không thể xóa phiên.");
     }
@@ -170,7 +178,7 @@ export function ChatApp() {
 
   const tokensUsed = activeSession?.tokensUsed ?? 0;
   const tokenPercent = Math.min(100, (tokensUsed / SESSION_TOKEN_LIMIT) * 100);
-  const readOnly = tokensUsed >= SESSION_TOKEN_LIMIT - 1;
+  const readOnly = tokensUsed >= SESSION_TOKEN_LIMIT;
 
   return (
     <main className="flex h-dvh overflow-hidden bg-[#f7f7f5] text-zinc-900">
@@ -209,7 +217,9 @@ export function ChatApp() {
         <div className="px-3">
           <button
             onClick={() =>
-              void createSession().catch((caught) => setError(caught.message))
+              void createSession().catch((caught) =>
+                setError(caught.message),
+              )
             }
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-3 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-zinc-800"
           >
@@ -296,23 +306,25 @@ export function ChatApp() {
                 {activeSession?.title ?? "Cuộc trò chuyện mới"}
               </h1>
               <p className="truncate text-[11px] text-zinc-500">
-                {activeSession?.model ?? "Đang tải model"}
+                {CHAT_MODEL_LABEL}
               </p>
             </div>
           </div>
 
-          <div className="w-32 sm:w-44">
-            <div className="mb-1 flex justify-between text-[10px] text-zinc-500">
-              <span>Token phiên</span>
-              <span>{tokensUsed.toLocaleString("vi-VN")}/2.000</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100">
-              <div
-                className={`h-full rounded-full transition-all ${
-                  tokenPercent > 85 ? "bg-amber-500" : "bg-emerald-500"
-                }`}
-                style={{ width: `${tokenPercent}%` }}
-              />
+          <div className="flex items-center gap-2 sm:gap-4">
+            <div className="w-24 sm:w-40">
+              <div className="mb-1 flex justify-between text-[10px] text-zinc-500">
+                <span>Token phiên</span>
+                <span>{tokensUsed.toLocaleString("vi-VN")}/2.000</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    tokenPercent > 85 ? "bg-amber-500" : "bg-emerald-500"
+                  }`}
+                  style={{ width: `${tokenPercent}%` }}
+                />
+              </div>
             </div>
           </div>
         </header>

@@ -1,5 +1,6 @@
-import { getConfiguredProvider } from "@/lib/llm";
+import { CHAT_MODEL, CHAT_PROVIDER } from "@/lib/model-catalog";
 import { getClientId, getSessionsCollection } from "@/lib/sessions";
+import { TOKEN_ACCOUNTING_VERSION } from "@/lib/token-accounting";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,8 @@ export async function POST(request: Request) {
 
   const collection = await getSessionsCollection();
   const now = new Date();
-  const { provider, model } = getConfiguredProvider();
+  const provider = CHAT_PROVIDER;
+  const model = CHAT_MODEL;
 
   // Empty drafts are invisible in history, so retaining more than one is wasteful.
   await collection.deleteMany({ clientId, messageCount: 0 });
@@ -51,6 +53,7 @@ export async function POST(request: Request) {
     messages: [],
     messageCount: 0,
     tokensUsed: 0,
+    tokenAccountingVersion: TOKEN_ACCOUNTING_VERSION,
     createdAt: now,
     updatedAt: now,
   });

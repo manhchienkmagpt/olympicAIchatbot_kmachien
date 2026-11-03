@@ -1,6 +1,7 @@
 "use client";
 
 import "@assistant-ui/react-markdown/styles/dot.css";
+import "highlight.js/styles/github-dark.css";
 
 import {
   type CodeHeaderProps,
@@ -9,11 +10,17 @@ import {
   useIsMarkdownCodeBlock,
 } from "@assistant-ui/react-markdown";
 import remarkGfm from "remark-gfm";
-import { type FC, memo, useState } from "react";
+import { type FC, memo, useMemo, useState } from "react";
 import { CheckIcon, CopyIcon } from "lucide-react";
+import hljs from "highlight.js/lib/common";
 
 import { TooltipIconButton } from "@/components/tooltip-icon-button";
 import { cn } from "@/lib/utils";
+import { stripThinkingBlocks } from "@/lib/strip-thinking";
+
+hljs.registerAliases("jsx", { languageName: "javascript" });
+hljs.registerAliases("tsx", { languageName: "typescript" });
+hljs.registerAliases(["python3", "py3"], { languageName: "python" });
 
 const MarkdownTextImpl = () => {
   return (
@@ -21,6 +28,7 @@ const MarkdownTextImpl = () => {
       remarkPlugins={[remarkGfm]}
       className="aui-md"
       components={defaultComponents}
+      preprocess={stripThinkingBlocks}
       defer
     />
   );
@@ -36,11 +44,11 @@ const CodeHeader: FC<CodeHeaderProps> = ({ language, code }) => {
   };
 
   return (
-    <div className="aui-code-header-root border-border/50 bg-muted/50 mt-3 flex items-center justify-between rounded-t-xl border border-b-0 px-3.5 py-1.5 text-xs">
-      <span className="aui-code-header-language text-muted-foreground font-medium lowercase">
+    <div className="aui-code-header-root mt-3 flex items-center justify-between rounded-t-xl border border-b-0 border-zinc-800 bg-black px-3.5 py-1.5 text-xs text-zinc-100">
+      <span className="aui-code-header-language font-medium lowercase text-zinc-400">
         {language}
       </span>
-      <TooltipIconButton tooltip="Copy" onClick={onCopy}>
+      <TooltipIconButton tooltip="Copy" onClick={onCopy} className="text-zinc-300 hover:bg-zinc-800 hover:text-white">
         {!isCopied && (
           <CopyIcon className="animate-in zoom-in-75 fade-in duration-150" />
         )}
@@ -236,23 +244,31 @@ const defaultComponents = memoizeMarkdownComponents({
   pre: ({ className, ...props }) => (
     <pre
       className={cn(
-        "aui-md-pre border-border/50 bg-muted/30 overflow-x-auto rounded-t-none rounded-b-xl border border-t-0 p-3.5 text-[13px] leading-relaxed",
+        "aui-md-pre overflow-x-auto rounded-t-none rounded-b-xl border border-t-0 border-zinc-800 bg-black p-3.5 text-[13px] leading-relaxed text-zinc-100 [color-scheme:dark]",
         className,
       )}
       {...props}
     />
   ),
-  code: function Code({ className, ...props }) {
+  code: function Code({ className, children, ...props }) {
     const isCodeBlock = useIsMarkdownCodeBlock();
+    const language = /language-([^\s]+)/i.exec(className ?? "")?.[1].toLowerCase();
+    const highlighted = useMemo(() => {
+      if (!isCodeBlock || typeof children !== "string" || !language || !hljs.getLanguage(language)) return null;
+      // Highlight at the rendered code element, including streaming fragments.
+      // highlight.js escapes source HTML before adding its token spans.
+      return hljs.highlight(children, { language, ignoreIllegals: true }).value;
+    }, [isCodeBlock, children, language]);
+    const codeClassName = cn(
+      !isCodeBlock && "aui-md-inline-code bg-muted rounded-md px-1.5 py-0.5 font-mono text-[0.85em]",
+      className,
+      highlighted !== null && "hljs",
+    );
+    if (highlighted !== null) {
+      return <code {...props} className={codeClassName} dangerouslySetInnerHTML={{ __html: highlighted }} />;
+    }
     return (
-      <code
-        className={cn(
-          !isCodeBlock &&
-            "aui-md-inline-code bg-muted rounded-md px-1.5 py-0.5 font-mono text-[0.85em]",
-          className,
-        )}
-        {...props}
-      />
+      <code {...props} className={codeClassName}>{children}</code>
     );
   },
   CodeHeader,
