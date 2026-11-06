@@ -76,6 +76,15 @@ test("history serialization keeps user content literal and removes assistant rea
   assert.ok(!prompt.includes("private") && !prompt.includes("hidden"));
 });
 
+test("history serialization preserves pasted code whitespace exactly", () => {
+  const text = "    def read_jsonl(path):\n        if not path.is_file():\n            raise FileNotFoundError(path)\n\n\treturn rows  \n\n";
+  const prompt = buildAgyPrompt([
+    { ...message, parts: [{ type: "text", text }] },
+  ], "System", 100);
+  const history = JSON.parse(prompt.slice(prompt.lastIndexOf("\n") + 1));
+  assert.equal(history[0].content, text);
+});
+
 for (const scenario of ["auth", "quota", "model", "invalid", "duplicate", "truncated", "missing-result", "empty"]) {
   test(`handles ${scenario} failure`, async () => {
     await assert.rejects(run(scenario).promise);

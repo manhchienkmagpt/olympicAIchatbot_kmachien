@@ -33,11 +33,13 @@ import {
   ComposerPrimitive,
   ErrorPrimitive,
   groupPartByType,
+  MessagePartPrimitive,
   MessagePrimitive,
   SuggestionPrimitive,
   ThreadPrimitive,
   type FileMessagePartComponent,
   type ImageMessagePartComponent,
+  type TextMessagePartComponent,
   type ToolCallMessagePartComponent,
   useAuiState,
 } from "@assistant-ui/react";
@@ -425,6 +427,14 @@ const AssistantActionBar: FC = () => {
   );
 };
 
+const UserTextPart: TextMessagePartComponent = () => (
+  <MessagePartPrimitive.Text
+    component="p"
+    className="whitespace-pre-wrap [tab-size:4]"
+    smooth={false}
+  />
+);
+
 const UserFilePart: FileMessagePartComponent = (part) => (
   <div data-slot="aui_user-message-file" className="py-1">
     <File {...part} />
@@ -449,7 +459,7 @@ const UserMessage: FC = () => {
       <div className="aui-user-message-content-wrapper relative col-start-2 min-w-0">
         <div className="aui-user-message-content peer bg-muted text-foreground rounded-xl px-4 py-2 wrap-break-word empty:hidden">
           <MessagePrimitive.Parts
-            components={{ File: UserFilePart, Image: UserImagePart }}
+            components={{ Text: UserTextPart, File: UserFilePart, Image: UserImagePart }}
           />
         </div>
         <div className="aui-user-action-bar-wrapper absolute start-0 top-1/2 -translate-x-full -translate-y-1/2 pe-2 peer-empty:hidden rtl:translate-x-full">

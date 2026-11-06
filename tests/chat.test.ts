@@ -88,6 +88,20 @@ test("new empty sessions receive only their own first question", async () => {
   assert.equal(collection.doc.messageCount, 2);
 });
 
+test("pasted code reaches the model and stored history with its original whitespace", async () => {
+  const collection = new MemoryCollection();
+  const text = "\n    def read_jsonl(path):\n        if not path.is_file():\n            raise FileNotFoundError(path)\n\n\treturn rows  \n\n";
+  const userMessage = msg("u1", text);
+  const response = await handler(collection, async ({ messages, onText }) => {
+    assert.deepEqual(messages.at(-1), userMessage);
+    onText("OK"); return { text: "OK", finishReason: "stop" };
+  })(request(collection, [userMessage]));
+  await response.text();
+  assert.equal(response.status, 200);
+  assert.deepEqual(collection.doc.messages.at(-2), userMessage);
+  assert.equal(collection.doc.tokensUsed, 137 + estimateTextTokens(text) + estimateTextTokens("OK"));
+});
+
 test("rejects another client's session, duplicate IDs and exhausted budgets before calling CLI", async () => {
   const collection = new MemoryCollection();
   const post = handler(collection, async () => { throw new Error("CLI must not run"); });
@@ -156,6 +170,7 @@ test("validates malformed requests and unsupported attachments", async () => {
   assert.equal((await post(request(collection, undefined, { body: "null" }))).status, 400);
   assert.equal((await post(request(collection, undefined, { body: "{" }))).status, 400);
   assert.equal((await post(request(collection, undefined, { headers: {} }))).status, 401);
+  assert.equal((await post(request(collection, [msg("u1", " \t\n  ")]))).status, 400);
   const attachment: UIMessage = { ...msg("u1", "see file"), parts: [
     { type: "text", text: "see file" }, { type: "file", mediaType: "text/plain", url: "data:text/plain,test" },
   ] };

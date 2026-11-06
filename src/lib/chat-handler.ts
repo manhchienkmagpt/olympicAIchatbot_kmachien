@@ -28,7 +28,7 @@ export function createChatHandler(dependencies = { getSessionsCollection, stream
       return apiError("Phiên hoặc nội dung trò chuyện không hợp lệ.", 400);
     }
     const latest = body.messages.at(-1);
-    if (!latest || latest.role !== "user" || typeof latest.id !== "string" || !latest.id || !extractMessageText(latest)) {
+    if (!latest || latest.role !== "user" || typeof latest.id !== "string" || !latest.id || !extractMessageText(latest).trim()) {
       return apiError("Tin nhắn không hợp lệ.", 400);
     }
     if (latest.parts.some((part) => !part || part.type !== "text" || typeof part.text !== "string")) {

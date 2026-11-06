@@ -7,6 +7,5 @@ export function extractMessageText(message: UIMessage | undefined): string {
       part?.type === "text" && typeof part.text === "string",
     )
     .map((part) => part.text)
-    .join("\n")
-    .trim();
+    .join("\n");
 }
